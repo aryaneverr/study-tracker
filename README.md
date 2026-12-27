@@ -3,7 +3,7 @@
 
 A study tracker for my final-year E&TC diploma (MSBTE K scheme).
 
-**Live site:** https://YOURUSERNAME.github.io/study-tracker/
+**Live site:** https://aryaneverr.github.io/study-tracker/
 
 ## Features
 - Syllabus progress by unit and topic
