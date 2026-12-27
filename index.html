@@ -94,10 +94,10 @@ addEventListener('click',e=>{const b=e.target,d=b.dataset;
 draw();
 // PASTE YOUR FIREBASE CONFIG BETWEEN THESE BRACES
 const firebaseConfig={
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyBMFT6xYxlRZnAM6pOCdrbt1aGCJUGprV0",
+  authDomain: "study-tracker-for-last-sem.firebaseapp.com",
+  projectId: "study-tracker-for-last-sem",
+  appId: "1:584120354303:web:9e582e544d1ecf98ab13ca"
 };
 function useLocal(msg){try{D=JSON.parse(localStorage.getItem('mc'))||{}}catch(x){D={}}$('#sync').textContent=msg;draw()}
 if(!firebaseConfig.apiKey||!window.firebase){useLocal('Saving on this device only')}else{
