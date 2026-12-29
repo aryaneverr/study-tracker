@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aryan’s Mission Control</title>
+<title>Mission Control — Study Tracker</title><meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="A colourful study tracker for MSBTE K-scheme EJ 6th semester. Tick syllabus topics, log study hours, track assignments, mini projects and competitions, with charts, LEDs and streaks.">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#17203a;--mut:#667;--line:#dde1ee;--ac:#4f46e5}
@@ -13,15 +13,15 @@ main{max-width:900px;margin:auto;padding:14px}h1{font-size:22px;margin:6px 0}h3{
 nav{display:flex;gap:6px;overflow-x:auto;margin:10px 0}nav a{padding:8px 14px;border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap}nav a.on{background:var(--ac);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;min-width:0}
-input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
-button{cursor:pointer}button.go{background:var(--ac);color:#fff;border:0}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
+button{cursor:pointer;min-height:40px}nav a{min-height:40px;display:flex;align-items:center}@media(max-width:600px){main{padding:10px}h1{font-size:19px}.grid{grid-template-columns:1fr}}button.go{background:var(--ac);color:#fff;border:0}
 form{display:flex;flex-wrap:wrap;gap:8px}form label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);flex:1 1 150px}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border-left:5px solid var(--c);padding:6px 10px;margin:8px 0}
 small{color:var(--mut)}.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%}
 .led{display:inline-block;width:14px;height:14px;border-radius:50%;margin:3px;background:var(--line)}
 .pie{width:130px;height:130px;border-radius:50%;flex:none}summary{cursor:pointer;padding:6px 0}.t{display:block;padding:4px 0 4px 8px}
 </style></head><body><main>
-<h1>🚀 Aryan’s Mission Control</h1><small id="sync">Connecting…</small>
+<h1 id="ttl">🚀 Mission Control</h1><small id="sync">Connecting…</small>
 <nav id="nav"></nav><div id="view"></div>
 </main><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -41,7 +41,7 @@ const cfg=()=>D.settings||{k:'set',theme:'auto'};
 function setup(){const mine=list('sub').sort().map(([id,v],n)=>[v.code||id,esc(v.title),v.color||PAL[n%6],(v.units||'').split('\n').filter(x=>x.trim()).map(l=>{const c=l.indexOf(':'),a=esc(c<0?l:l.slice(0,c)).replace(/[:;]/g,' '),t=c<0?l:l.slice(c+1);return a+':'+(t.split(';').filter(x=>x.trim()).map(x=>esc(x.trim()).replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)).replace(/[<>&;]/g,' ')).join(';')||a)})]);
  S=[...(cfg().hide?[]:BASE),...mine];
  ['bg','card','ink','mut','line','ac'].forEach((n,i)=>{const c=TH[cfg().theme];c?document.documentElement.style.setProperty('--'+n,c[i]):document.documentElement.style.removeProperty('--'+n)});
- const now=JSON.stringify([S.map(x=>x[1]),list('w')]);if(now!==sig){sig=now;cur=''}}
+ document.querySelector('#ttl').textContent='🚀 '+(cfg().name?cfg().name+'’s':'')+' Mission Control';const now=JSON.stringify([S.map(x=>x[1]),list('w')]);if(now!==sig){sig=now;cur=''}}
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const left=d=>Math.round((new Date(d)-new Date(day()))/864e5);
@@ -55,9 +55,10 @@ const prog=s=>{const u=units(s),d=u.reduce((a,x)=>a+x.done,0),n=u.reduce((a,x)=>
 const bar=(p,c)=>`<div class="bar"><i style="width:${p}%;background:${c}"></i></div>`;
 const opts=()=>S.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
 const win=id=>`<div class="card"><h3>Add to ${esc(D[id].title)}</h3><form data-k="i"><input type="hidden" name="win" value="${id}">${field('title','Title','text',1)}${field('date','Date','date')}${field('notes','Notes')}<button class="go">Add</button></form></div>`;
-const custom=()=>`<div class="card"><h3>🎨 Theme</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(TH).map(([t,c])=>`<button data-theme="${t}" style="border:2px solid ${cfg().theme===t?'var(--ac)':'var(--line)'};background:${c?c[1]:'var(--card)'};color:${c?c[2]:'var(--ink)'}">${t==='auto'?'🌗 Auto':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div><small>Theme is saved with your data and syncs across devices.</small></div>
+const custom=()=>`<div class="card"><h3>👤 Profile</h3><form data-k="profile">${field('name','Your name','text',1)}${field('course','Course / branch / semester')}<label class="t"><input type="checkbox" name="useEj" ${cfg().hide?'':'checked'}> Show built-in EJ syllabus</label><button class="go">Save profile</button></form><small>Current: ${esc(cfg().name||'Guest')}${cfg().course?' · '+esc(cfg().course):''}. Your data is private to your Google account; nobody else can see it.</small></div><div class="card"><h3>🎨 Theme</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(TH).map(([t,c])=>`<button data-theme="${t}" style="border:2px solid ${cfg().theme===t?'var(--ac)':'var(--line)'};background:${c?c[1]:'var(--card)'};color:${c?c[2]:'var(--ink)'}">${t==='auto'?'🌗 Auto':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div><small>Theme is saved with your data and syncs across devices.</small></div>
 <div class="card"><h3>Add a subject & syllabus</h3><form data-k="sub">${field('title','Subject name','text',1)}${field('code','Subject code (optional)')}<label>Colour<input name="color" type="color" value="#06b6d4"></label><label style="flex-basis:100%">Units (one per line, like Unit name: topic; topic)<textarea name="units" rows="5" required style="font:inherit;background:var(--bg);color:var(--ink)"></textarea></label><button class="go">Add subject</button></form>${list('sub').map(([i,v])=>`<div class="row" style="--c:${esc(v.color||'var(--ac)')}"><span>${esc(v.title)} <small>${esc(v.code||'')}</small></span>${del(i)}</div>`).join('')}<label class="t"><input type="checkbox" data-set="hide" ${cfg().hide?'checked':''}> Hide the built-in EJ syllabus</label></div>
 <div class="card"><h3>Add a window</h3><small>Like Competitions or Assignments — each window gets its own tab with add, date, notes, status and delete.</small><form data-k="w">${field('icon','Icon (emoji)')}${field('title','Window name','text',1)}<button class="go">Add window</button></form>${list('w').map(([i,v])=>`<div class="row" style="--c:var(--ac)">${esc(v.icon||'📁')} ${esc(v.title)}${del(i)}</div>`).join('')}</div>`;
+const welcome=()=>cfg().onboarded?'':`<div class="card"><h3>👋 Welcome to Mission Control</h3><p>Track your syllabus, study hours, assignments, projects and competitions — your data is private to your account and syncs across devices when you sign in with Google.</p><form data-k="profile">${field('name','Your name','text',1)}${field('course','Course / branch / semester')}<label class="t"><input type="checkbox" name="useEj" checked> Start with the built-in MSBTE EJ 6th-sem syllabus (you can hide it anytime in Customise)</label><button class="go">Start tracking 🚀</button></form><small>No account? You can still use it — data saves on this device only.</small></div>`;
 const name=c=>(S.find(s=>s[0]===c)||[,''])[1];
 const field=(n,l,t='text',r)=>`<label>${l}<input name="${n}" type="${t}" ${r?'required':''}></label>`;
 const sub=`<label>Subject<select name="code">OPTS</select></label>`;
@@ -83,7 +84,7 @@ function home(){const logs=list('s').map(x=>x[1]),days=new Set(logs.map(l=>l.dat
  const w=[...Array(14)].map((_,i)=>logs.filter(l=>l.date===day(i-13)).reduce((a,l)=>a+l.hours,0)),max=Math.max(1,...w);
  const all=S.map(prog),p=Math.round(all.reduce((a,x)=>a+x.d,0)/(all.reduce((a,x)=>a+x.n,0)||1)*100);
  const soon=Object.entries(D).filter(([,v])=>['a','p','c','i'].includes(v.k)&&v.date&&v.status!=='Done'&&left(v.date)>=0&&left(v.date)<=14).sort((a,b)=>a[1].date.localeCompare(b[1].date));
- return `<div class="grid"><div class="card"><h3>🔥 ${st}-day streak</h3><b style="font-size:30px">${p}%</b> syllabus covered${bar(p,'var(--ac)')}<small>${tot} study hours logged</small></div>
+ return welcome()+`<div class="grid"><div class="card"><h3>🔥 ${st}-day streak</h3><b style="font-size:30px">${p}%</b> syllabus covered${bar(p,'var(--ac)')}<small>${tot} study hours logged</small></div>
  <div class="card"><h3>Study hours by subject</h3><div style="display:flex;gap:10px;align-items:center"><div class="pie" style="background:${tot?`conic-gradient(${slices.map(x=>x.css)})`:'var(--line)'}"></div><small>${slices.map(x=>`<span style="color:${x.s[2]}">●</span> ${x.s[1]} ${x.h}h`).join('<br>')}</small></div></div></div>
  <div class="card"><h3>Last 14 days</h3><svg viewBox="0 0 280 90" width="100%">${w.map((h,i)=>`<rect x="${i*20+3}" y="${78-h/max*68}" width="14" height="${h/max*68+2}" rx="3" fill="var(--ac)"><title>${day(i-13)}: ${h}h</title></rect><text x="${i*20+10}" y="89" font-size="7" text-anchor="middle" fill="var(--mut)">${+day(i-13).slice(8)}</text>`).join('')}</svg></div>
  <div class="card"><h3>💡 Unit LEDs</h3>${S.map(s=>`<div>${units(s).map(u=>{const c=u.done===u.a.length?'#22c55e':u.done?'#facc15':'';return `<span class="led" title="${esc(u.n)}" style="${c?`background:${c};box-shadow:0 0 8px ${c}`:''}"></span>`}).join('')} <small>${s[1]}</small></div>`).join('')}<small>Green: unit done · Yellow: started</small></div>
@@ -98,7 +99,7 @@ function draw(){setup();const all={...tabs};list('w').forEach(([i,v])=>all[i]=[e
  else{const a=document.activeElement;if(cur===t&&a&&a.closest('form'))return;$('#view').innerHTML=t==='home'?home():t==='syllabus'?syll():t==='custom'?custom():win(t)+`<div class="card">${list('i').filter(x=>x[1].win===t).map(([i,v])=>row(i,v)).join('')||'<small>Nothing added yet.</small>'}</div>`}
  cur=t;const d=$('[data-k=s] [name=date]');if(d&&!d.value)d.value=day()}
 addEventListener('hashchange',draw);
-addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.k,v={k,...Object.fromEntries(new FormData(f))};if(k==='s')v.hours=+v.hours;f.reset();document.activeElement.blur();save(k+Date.now().toString(36),v)});
+addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.k,v={k,...Object.fromEntries(new FormData(f))};if(k==='profile'){save('settings',{...cfg(),name:v.name,course:v.course,hide:!v.useEj,onboarded:1});return}if(k==='s')v.hours=+v.hours;f.reset();document.activeElement.blur();save(k+Date.now().toString(36),v)});
 addEventListener('change',e=>{const d=e.target.dataset;if(d.theme)save('settings',{...cfg(),theme:d.theme});if(d.set)save('settings',{...cfg(),[d.set]:d.set==='hide'?e.target.checked:e.target.value});if(d.t)save(d.t,e.target.checked?{k:'t'}:null);if(d.pc)save(d.pc,{...D[d.pc],pc:+e.target.value})});
 addEventListener('toggle',e=>{if(e.target.dataset.d)open[e.target.dataset.d]=e.target.open},true);
 addEventListener('click',e=>{const b=e.target,d=b.dataset;
@@ -118,7 +119,7 @@ if(!firebaseConfig.apiKey||!window.firebase){useLocal('Saving on this device onl
   const auth=firebase.auth(),db=firebase.firestore(),btn=document.createElement('button');let stop;
   $('#sync').after(btn);
   btn.onclick=()=>auth.currentUser?auth.signOut():auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('#sync').textContent='Sign-in failed: '+e.code});
-  auth.onAuthStateChanged(u=>{if(stop){stop();stop=null}col=null;btn.textContent=u?'Sign out':'Sign in with Google';
+  auth.onAuthStateChanged(u=>{if(stop){stop();stop=null}col=null;btn.textContent=u?'Sign out ('+(u.displayName||u.email)+')':'🔐 Sign in with Google to sync';btn.className=u?'':'go';
     if(!u){useLocal('Signed out: saving on this device only ');return}
     D={};draw();const c=db.collection('users/'+u.uid+'/items');
     stop=c.onSnapshot(q=>{col=c;D={};q.docs.forEach(x=>D[x.id]=x.data());$('#sync').textContent='Synced ✓ ';draw()},()=>{$('#sync').textContent='⚠ Could not load data. Check your Firestore rules. '})})}
