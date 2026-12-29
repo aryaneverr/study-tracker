@@ -27,13 +27,21 @@ small{color:var(--mut)}.bar{height:9px;background:var(--line);border-radius:9px;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const S=[
+const BASE=[
 ["315301","Management","#f59e0b",["Introduction to Management:Management thoughts (IKS);Meaning, functions, challenges;Taylor and Fayol principles;Supervisory levels;Self-management skills;Managerial skills","Product, Operations & Project:Creativity techniques;New product development;Product management;Agile product management;Project management, 4Ps;PERT, CPM, Gantt","Management Practices:Quality circle, Kaizen, Six Sigma, TQM;5S, Kanban, TPM, Lean;ISO standards and OSHA;ERP;Service quality","Marketing Management:7 Ps of marketing;Needs, wants, CRM;Traditional and digital marketing;Event and crisis management","Supply Chain & HR:Supply chain and logistics;SCM components;IT in supply chain;HRM overview;Recruitment and training;Supervisor qualities, leadership"]],
 ["316337","Emerging Trends in Electronics","#10b981",["Advanced Processors:GPU;ESP32 vs ESP8266;AI, ML, DL and agents;Quantum computing","Smart Manufacturing:Surface mount technology;HMI and robotics;Pick-and-place, reflow soldering;EPEAT and RoHS;OSAT","Next Generation Network:NGN architecture;Spectrum, 3G to 5.5G;NGN core, MPLS;FTTH, OLT, ONU;SDH and OTN","IIoT & Immersive Tech:IoT architecture;Cloud and ThingSpeak;Industrial IoT uses;Industry 5.0;AR, VR, MR, XR","Drone Systems:Drone types;Hardware components;Zones and DGCA rules;Applications"]],
 ["316332","Optical Network & Satellite","#3b82f6",["Optical Fiber Basics:Spectrum and optical windows;Fiber construction, block diagram;TIR, Snell’s law, NA (numericals);Fiber types and modes;Joints and connectors;Splicing","Optical Communication Systems:LED and LASER sources;PIN and APD detectors;Eye diagram, BER, coherent detection;Couplers, isolators, routers;EDFA, Raman, Ethernet standards","Fiber Characteristics:Dispersion types;Dispersion compensation;Pulse spreading;Transmission losses;Link power budget, OTDR","Satellite Systems:Block diagram, types, bands;LEO, MEO, GEO orbits;Look angle and terms (numericals);Kepler’s laws, perturbations","Space Segment & Link:Earth station subsystems;Transponders;EIRP and losses;Link budget, C/N;GPS, VSAT, meteorology"]],
 ["316338","Computer Network & Data Comm.","#ec4899",["Data Communication Basics:System components;Network criteria and uses;Network devices;Topologies;Network classification","Models & Physical Layer:OSI model;TCP/IP suite;Addressing;Guided and unguided media;Modems;Switching","Data Link Layer:Flow and error control;CRC, checksum, Hamming;Stop-and-Wait ARQ;Sliding window, Go-Back-N, Selective Repeat;PPP","Network & Transport:IPv4, subnetting, NAT, IPv6;Multicast routing;TCP, UDP, ports;Cryptography;Firewalls","Application Layer:DNS;SMTP, POP, IMAP;FTP;Telnet"]],
 ["316334","Automation & PLC","#8b5cf6",["Basics of Automation:Features and benefits;Five-layer hierarchy;Fixed and modular types;Applications;PLC, HMI, SCADA, DCS","PLC Fundamentals & Interfacing:PLC architecture;CPU, scan cycle, memory;Redundancy;Types of PLC;Discrete and analog I/O wiring;Sinking and sourcing, selection","Basic PLC Programming:PLC languages;Ladder basics;Relay, set and reset instructions;I/O addressing;Logic gates and Boolean programs;ON/OFF, latching, sequencing;Analog scaling","Advanced PLC Programming:Timers;Counters;Logic, compare, math, data instructions;Industrial ladder applications;Sequential function chart","Communication, SCADA & Advances:SCADA and PLC interfacing;PROFINET, MODBUS, Profibus, HART;AI tools for PLC;Cloud PLC"]],
 ["316004","Capstone Project","#ef4444",["Project Milestones:Problem definition;Literature survey;Design and working model;Stage-wise progress;Project report;Presentation"]]];
+let S=BASE,sig='';
+const PAL=['#06b6d4','#f97316','#84cc16','#a855f7','#e11d48','#14b8a6'];
+const TH={auto:null,midnight:['#0d1224','#171e36','#eef1ff','#9aa3c0','#2b3456','#8b85ff'],light:['#f4f6fb','#ffffff','#17203a','#666677','#dde1ee','#4f46e5'],ocean:['#041c2c','#0a2e44','#e6f7ff','#8fb8cc','#17496a','#0891b2'],forest:['#0c1c14','#152c20','#ecfdf3','#94bba4','#28503a','#16a34a'],sunset:['#2a1025','#401a38','#fff1f5','#d4a5bd','#6b2d5c','#ea580c']};
+const cfg=()=>D.settings||{k:'set',theme:'auto'};
+function setup(){const mine=list('sub').sort().map(([id,v],n)=>[v.code||id,esc(v.title),v.color||PAL[n%6],(v.units||'').split('\n').filter(x=>x.trim()).map(l=>{const c=l.indexOf(':'),a=esc(c<0?l:l.slice(0,c)).replace(/[:;]/g,' '),t=c<0?l:l.slice(c+1);return a+':'+(t.split(';').filter(x=>x.trim()).map(x=>esc(x.trim()).replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)).replace(/[<>&;]/g,' ')).join(';')||a)})]);
+ S=[...(cfg().hide?[]:BASE),...mine];
+ ['bg','card','ink','mut','line','ac'].forEach((n,i)=>{const c=TH[cfg().theme];c?document.documentElement.style.setProperty('--'+n,c[i]):document.documentElement.style.removeProperty('--'+n)});
+ const now=JSON.stringify([S.map(x=>x[1]),list('w')]);if(now!==sig){sig=now;cur=''}}
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const left=d=>Math.round((new Date(d)-new Date(day()))/864e5);
@@ -43,34 +51,38 @@ function local(){try{localStorage.setItem('mc',JSON.stringify(D))}catch(e){}}
 async function save(id,v){if(v)D[id]=v;else delete D[id];draw();if(!col){local();return}
  try{v?await col.doc(id).set(v):await col.doc(id).delete();$('#sync').textContent='Saved ✓'}catch(e){$('#sync').textContent='⚠ Not saved. Check your internet and try again.'}}
 const units=s=>s[3].map((u,i)=>{const[n,t]=u.split(':'),a=t.split(';');return{n,a,i,done:a.filter((_,j)=>D[`t_${s[0]}_${i}_${j}`]).length}});
-const prog=s=>{const u=units(s),d=u.reduce((a,x)=>a+x.done,0),n=u.reduce((a,x)=>a+x.a.length,0);return{d,n,p:Math.round(d/n*100)}};
+const prog=s=>{const u=units(s),d=u.reduce((a,x)=>a+x.done,0),n=u.reduce((a,x)=>a+x.a.length,0);return{d,n,p:n?Math.round(d/n*100):0}};
 const bar=(p,c)=>`<div class="bar"><i style="width:${p}%;background:${c}"></i></div>`;
-const opts=S.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+const opts=()=>S.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+const win=id=>`<div class="card"><h3>Add to ${esc(D[id].title)}</h3><form data-k="i"><input type="hidden" name="win" value="${id}">${field('title','Title','text',1)}${field('date','Date','date')}${field('notes','Notes')}<button class="go">Add</button></form></div>`;
+const custom=()=>`<div class="card"><h3>🎨 Theme</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(TH).map(([t,c])=>`<button data-theme="${t}" style="border:2px solid ${cfg().theme===t?'var(--ac)':'var(--line)'};background:${c?c[1]:'var(--card)'};color:${c?c[2]:'var(--ink)'}">${t==='auto'?'🌗 Auto':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div><small>Theme is saved with your data and syncs across devices.</small></div>
+<div class="card"><h3>Add a subject & syllabus</h3><form data-k="sub">${field('title','Subject name','text',1)}${field('code','Subject code (optional)')}<label>Colour<input name="color" type="color" value="#06b6d4"></label><label style="flex-basis:100%">Units (one per line, like Unit name: topic; topic)<textarea name="units" rows="5" required style="font:inherit;background:var(--bg);color:var(--ink)"></textarea></label><button class="go">Add subject</button></form>${list('sub').map(([i,v])=>`<div class="row" style="--c:${esc(v.color||'var(--ac)')}"><span>${esc(v.title)} <small>${esc(v.code||'')}</small></span>${del(i)}</div>`).join('')}<label class="t"><input type="checkbox" data-set="hide" ${cfg().hide?'checked':''}> Hide the built-in EJ syllabus</label></div>
+<div class="card"><h3>Add a window</h3><small>Like Competitions or Assignments — each window gets its own tab with add, date, notes, status and delete.</small><form data-k="w">${field('icon','Icon (emoji)')}${field('title','Window name','text',1)}<button class="go">Add window</button></form>${list('w').map(([i,v])=>`<div class="row" style="--c:var(--ac)">${esc(v.icon||'📁')} ${esc(v.title)}${del(i)}</div>`).join('')}</div>`;
 const name=c=>(S.find(s=>s[0]===c)||[,''])[1];
 const field=(n,l,t='text',r)=>`<label>${l}<input name="${n}" type="${t}" ${r?'required':''}></label>`;
-const sub=`<label>Subject<select name="code">${opts}</select></label>`;
+const sub=`<label>Subject<select name="code">OPTS</select></label>`;
 const forms={
  s:['Log study time',sub+field('date','Date','date',1)+`<label>Hours<input name="hours" type="number" min="0.25" max="16" step="0.25" required></label>`],
  a:['Add assignment',sub+field('title','Assignment','text',1)+field('date','Due date','date',1)],
  p:['Add mini project',field('title','Project name','text',1)+sub+field('date','Deadline','date')+field('next','Next step')+field('parts','Components / tools')],
  c:['Add competition',field('title','Competition name','text',1)+field('college','College name')+field('venue','Venue')+field('date','Date','date',1)+field('time','Time','time')+field('last','Registration closes','date')+field('team','Team members')+field('fee','Entry fee')+field('link','Website link (https)','url')]};
-const form=k=>`<div class="card"><h3>${forms[k][0]}</h3><form data-k="${k}">${forms[k][1]}<button class="go">Add</button></form></div>`;
+const form=k=>`<div class="card"><h3>${forms[k][0]}</h3><form data-k="${k}">${forms[k][1].replace('OPTS',opts())}<button class="go">Add</button></form></div>`;
 const del=id=>`<button data-del="${id}">Delete</button>`;
 const colour=(d,done)=>done?'#22c55e':!d?'#94a3b8':left(d)<0?'#ef4444':left(d)<=3?'#f59e0b':'#3b82f6';
 const when=d=>!d?'No date':left(d)<0?`${-left(d)} days ago`:left(d)===0?'Today':`in ${left(d)} days`;
 function row(id,v){const done=v.status==='Done';
- return `<div class="row" style="--c:${colour(v.date,done)}"><div style="flex:1 1 220px"><b>${esc(v.title)}</b><br><small>${esc(v.k==='c'?[v.college,v.venue,v.time].filter(Boolean).join(' · '):name(v.code))}<br>${esc(v.date)} · ${done?'Done':when(v.date)}</small>
+ return `<div class="row" style="--c:${colour(v.date,done)}"><div style="flex:1 1 220px"><b>${esc(v.title)}</b><br><small>${esc(v.k==='c'?[v.college,v.venue,v.time].filter(Boolean).join(' · '):v.k==='i'?v.notes||'':name(v.code))}<br>${esc(v.date)} · ${done?'Done':when(v.date)}</small>
  ${v.k==='c'?`<br><small>${v.last?'Register by '+esc(v.last)+' · ':''}${v.team?'Team: '+esc(v.team)+' · ':''}${v.fee?'Fee: '+esc(v.fee):''}</small>${/^https:\/\//.test(v.link)?`<br><a href="${esc(v.link)}" target="_blank" rel="noopener" style="color:var(--ac)">Website</a>`:''}`:''}
  ${v.k==='p'?`<br><small>Next: ${esc(v.next||'–')} · Parts: ${esc(v.parts||'–')}</small>${bar(v.pc||0,'#22c55e')}<input type="range" min="0" max="100" step="5" value="${+v.pc||0}" data-pc="${id}" aria-label="Progress"> ${+v.pc||0}%`:''}</div>
- <div>${v.k==='a'?`<button data-st="${id}">${esc(v.status||'Not started')} ↻</button> `:''}${del(id)}</div></div>`}
+ <div>${v.k==='a'||v.k==='i'?`<button data-st="${id}">${esc(v.status||'Not started')} ↻</button> `:''}${del(id)}</div></div>`}
 const items=k=>list(k).sort((a,b)=>(a[1].date||'9').localeCompare(b[1].date||'9')).map(([i,v])=>row(i,v)).join('')||'<small>Nothing added yet.</small>';
 function home(){const logs=list('s').map(x=>x[1]),days=new Set(logs.map(l=>l.date));
  let st=0,o=days.has(day())?0:-1;while(days.has(day(o-st)))st++;
  const tot=logs.reduce((a,l)=>a+l.hours,0);let at=0;
  const slices=S.map(s=>{const h=logs.filter(l=>l.code===s[0]).reduce((a,l)=>a+l.hours,0),f=at;at+=tot?h/tot*100:0;return{s,h,css:`${s[2]} ${f}% ${at}%`}});
  const w=[...Array(14)].map((_,i)=>logs.filter(l=>l.date===day(i-13)).reduce((a,l)=>a+l.hours,0)),max=Math.max(1,...w);
- const all=S.map(prog),p=Math.round(all.reduce((a,x)=>a+x.d,0)/all.reduce((a,x)=>a+x.n,0)*100);
- const soon=Object.entries(D).filter(([,v])=>'apc'.includes(v.k)&&v.date&&v.status!=='Done'&&left(v.date)>=0&&left(v.date)<=14).sort((a,b)=>a[1].date.localeCompare(b[1].date));
+ const all=S.map(prog),p=Math.round(all.reduce((a,x)=>a+x.d,0)/(all.reduce((a,x)=>a+x.n,0)||1)*100);
+ const soon=Object.entries(D).filter(([,v])=>['a','p','c','i'].includes(v.k)&&v.date&&v.status!=='Done'&&left(v.date)>=0&&left(v.date)<=14).sort((a,b)=>a[1].date.localeCompare(b[1].date));
  return `<div class="grid"><div class="card"><h3>🔥 ${st}-day streak</h3><b style="font-size:30px">${p}%</b> syllabus covered${bar(p,'var(--ac)')}<small>${tot} study hours logged</small></div>
  <div class="card"><h3>Study hours by subject</h3><div style="display:flex;gap:10px;align-items:center"><div class="pie" style="background:${tot?`conic-gradient(${slices.map(x=>x.css)})`:'var(--line)'}"></div><small>${slices.map(x=>`<span style="color:${x.s[2]}">●</span> ${x.s[1]} ${x.h}h`).join('<br>')}</small></div></div></div>
  <div class="card"><h3>Last 14 days</h3><svg viewBox="0 0 280 90" width="100%">${w.map((h,i)=>`<rect x="${i*20+3}" y="${78-h/max*68}" width="14" height="${h/max*68+2}" rx="3" fill="var(--ac)"><title>${day(i-13)}: ${h}h</title></rect><text x="${i*20+10}" y="89" font-size="7" text-anchor="middle" fill="var(--mut)">${+day(i-13).slice(8)}</text>`).join('')}</svg></div>
@@ -79,14 +91,15 @@ function home(){const logs=list('s').map(x=>x[1]),days=new Set(logs.map(l=>l.dat
 const syll=()=>S.map(s=>{const p=prog(s);return `<div class="card"><h3>${s[1]} <small>${s[0]} · ${p.p}%</small></h3>${bar(p.p,s[2])}${units(s).map(u=>{const k=s[0]+u.i;return `<details data-d="${k}" ${open[k]?'open':''}><summary>Unit ${u.i+1}: ${u.n} <small>${u.done}/${u.a.length}</small></summary>${u.a.map((t,j)=>{const id=`t_${s[0]}_${u.i}_${j}`;return `<label class="t"><input type="checkbox" data-t="${id}" ${D[id]?'checked':''}> ${t}</label>`}).join('')}</details>`}).join('')}</div>`}).join('');
 const tabs={home:['📊 Dashboard'],syllabus:['📚 Syllabus'],assignments:['📝 Assignments','a'],projects:['🤖 Mini projects','p'],competitions:['🏆 Competitions','c']};
 let cur='';
-function draw(){const h=location.hash.slice(1),t=tabs[h]?h:'home',k=tabs[t][1];
- $('#nav').innerHTML=Object.entries(tabs).map(([i,v])=>`<a href="#${i}" class="${i===t?'on':''}">${v[0]}</a>`).join('');
+function draw(){setup();const all={...tabs};list('w').forEach(([i,v])=>all[i]=[esc(v.icon||'📁')+' '+esc(v.title)]);all.custom=['⚙️ Customise'];
+ const h=location.hash.slice(1),t=all[h]?h:'home',k=all[t][1];
+ $('#nav').innerHTML=Object.entries(all).map(([i,v])=>`<a href="#${i}" class="${i===t?'on':''}">${v[0]}</a>`).join('');
  if(k){if(cur!==t)$('#view').innerHTML=form(k)+'<div class="card" id="list"></div>';$('#list').innerHTML=items(k)}
- else{const a=document.activeElement;if(cur===t&&a&&a.closest('form'))return;$('#view').innerHTML=t==='home'?home():syll()}
+ else{const a=document.activeElement;if(cur===t&&a&&a.closest('form'))return;$('#view').innerHTML=t==='home'?home():t==='syllabus'?syll():t==='custom'?custom():win(t)+`<div class="card">${list('i').filter(x=>x[1].win===t).map(([i,v])=>row(i,v)).join('')||'<small>Nothing added yet.</small>'}</div>`}
  cur=t;const d=$('[data-k=s] [name=date]');if(d&&!d.value)d.value=day()}
 addEventListener('hashchange',draw);
 addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.k,v={k,...Object.fromEntries(new FormData(f))};if(k==='s')v.hours=+v.hours;f.reset();document.activeElement.blur();save(k+Date.now().toString(36),v)});
-addEventListener('change',e=>{const d=e.target.dataset;if(d.t)save(d.t,e.target.checked?{k:'t'}:null);if(d.pc)save(d.pc,{...D[d.pc],pc:+e.target.value})});
+addEventListener('change',e=>{const d=e.target.dataset;if(d.theme)save('settings',{...cfg(),theme:d.theme});if(d.set)save('settings',{...cfg(),[d.set]:d.set==='hide'?e.target.checked:e.target.value});if(d.t)save(d.t,e.target.checked?{k:'t'}:null);if(d.pc)save(d.pc,{...D[d.pc],pc:+e.target.value})});
 addEventListener('toggle',e=>{if(e.target.dataset.d)open[e.target.dataset.d]=e.target.open},true);
 addEventListener('click',e=>{const b=e.target,d=b.dataset;
  if(d.del){if(b.textContent==='Delete'){b.textContent='Tap again';setTimeout(()=>b.textContent='Delete',3000)}else save(d.del,null)}
@@ -94,10 +107,10 @@ addEventListener('click',e=>{const b=e.target,d=b.dataset;
 draw();
 // PASTE YOUR FIREBASE CONFIG BETWEEN THESE BRACES
 const firebaseConfig={
-  apiKey: "AIzaSyBMFT6xYxlRZnAM6pOCdrbt1aGCJUGprV0",
-  authDomain: "study-tracker-for-last-sem.firebaseapp.com",
-  projectId: "study-tracker-for-last-sem",
-  appId: "1:584120354303:web:9e582e544d1ecf98ab13ca"
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
 };
 function useLocal(msg){try{D=JSON.parse(localStorage.getItem('mc'))||{}}catch(x){D={}}$('#sync').textContent=msg;draw()}
 if(!firebaseConfig.apiKey||!window.firebase){useLocal('Saving on this device only')}else{
